@@ -1,5 +1,3 @@
-// app.js
-// Servidor Express: sirve el sitio (carpeta public) y expone la API REST.
 const path = require('path');
 const express = require('express');
 const pool = require('./conexion');
@@ -7,14 +5,9 @@ const pool = require('./conexion');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// express.json() lee el cuerpo de la petición en formato JSON y lo deja en req.body
 app.use(express.json());
-// Archivos estáticos: HTML, CSS, JS e imágenes
 app.use(express.static(path.join(__dirname, 'public')));
 
-/* ---------------------------------------------------------------
-   Utilidades y validaciones
----------------------------------------------------------------- */
 const CATEGORIAS = ['Pasteles', 'Cupcakes', 'Galletas', 'Brownies', 'Cheesecake', 'Pan dulce'];
 const IMAGEN_VALIDA = /^(https?:\/\/[^\s]+|[\w\-./]+)\.(jpe?g|png|webp|gif|svg)$/i;
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -24,19 +17,16 @@ function esTextoVacio(valor) {
   return typeof valor !== 'string' || valor.trim() === '';
 }
 
-// Convierte el parámetro :id en un entero positivo (o null si no es válido)
 function leerId(valor) {
   return /^\d+$/.test(valor) && Number(valor) > 0 ? Number(valor) : null;
 }
 
-// Comprueba que un texto sea una fecha real con formato AAAA-MM-DD
 function esFechaValida(texto) {
   if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
   const fecha = new Date(texto + 'T00:00:00Z');
   return !Number.isNaN(fecha.getTime()) && fecha.toISOString().slice(0, 10) === texto;
 }
 
-// Revisa los datos de un producto. Devuelve { errores, datos }.
 function validarProducto(body) {
   const errores = [];
   const { nombre, descripcion, categoria, precio, imagen, disponible, destacado } = body || {};
@@ -138,14 +128,7 @@ function formatearPromocion(fila) {
   return resultado;
 }
 
-/* ---------------------------------------------------------------
-   Rutas CRUD de productos
----------------------------------------------------------------- */
 
-// GET /productos -> consultar todos. Filtros opcionales por la URL:
-//   ?buscar=texto      busca en el nombre o en la categoría
-//   ?disponible=true   solo productos disponibles
-//   ?destacado=true    solo productos destacados
 app.get('/productos', async (req, res) => {
   try {
     const condiciones = [];
@@ -388,4 +371,12 @@ app.use((err, req, res, next) => {
 });
 
 
-app.listen(PORT, () => console.log(`Dulce Horno disponible en http://localhost:${PORT}`));
+// Comprobación de salud para Render
+app.get('/healthz', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
+// Iniciar servidor
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Dulce Horno disponible en el puerto ${PORT}`);
+});
