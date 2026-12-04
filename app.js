@@ -1,3 +1,4 @@
+
 const path = require('path');
 const express = require('express');
 const pool = require('./conexion');
@@ -46,6 +47,7 @@ function validarProducto(body) {
   }
 
   const precioNumero = typeof precio === 'string' ? Number(precio.trim()) : precio;
+
   if (precio === undefined || precio === null || precio === '' ||
       typeof precioNumero !== 'number' || !Number.isFinite(precioNumero)) {
     errores.push('El precio es obligatorio y debe ser un número válido.');
@@ -63,8 +65,13 @@ function validarProducto(body) {
     }
   }
 
-  if (disponible !== undefined && typeof disponible !== 'boolean') errores.push('La disponibilidad debe ser verdadero o falso.');
-  if (destacado !== undefined && typeof destacado !== 'boolean') errores.push('El campo destacado debe ser verdadero o falso.');
+  if (disponible !== undefined && typeof disponible !== 'boolean') {
+    errores.push('La disponibilidad debe ser verdadero o falso.');
+  }
+
+  if (destacado !== undefined && typeof destacado !== 'boolean') {
+    errores.push('El campo destacado debe ser verdadero o falso.');
+  }
 
   return {
     errores,
@@ -72,7 +79,7 @@ function validarProducto(body) {
       nombre: typeof nombre === 'string' ? nombre.trim() : '',
       descripcion: typeof descripcion === 'string' ? descripcion.trim() : '',
       categoria: categoriaNormalizada,
-      precio: Math.round(precioNumero * 100) / 100,
+      precio: Number.isFinite(precioNumero) ? Math.round(precioNumero * 100) / 100 : 0,
       imagen: imagenLimpia,
       disponible: disponible === undefined ? true : disponible,
       destacado: destacado === undefined ? false : destacado
@@ -80,7 +87,7 @@ function validarProducto(body) {
   };
 }
 
-// Revisa los datos de una promoción. Devuelve { errores, datos }.
+// Validación de promociones
 function validarPromocion(body) {
   const errores = [];
   const { titulo, descripcion, condiciones, fecha_inicio, fecha_fin, activa } = body || {};
@@ -99,11 +106,16 @@ function validarPromocion(body) {
 
   const inicioOk = esFechaValida(fecha_inicio);
   const finOk = esFechaValida(fecha_fin);
+
   if (!inicioOk) errores.push('La fecha de inicio es obligatoria y debe tener formato AAAA-MM-DD.');
   if (!finOk) errores.push('La fecha de fin es obligatoria y debe tener formato AAAA-MM-DD.');
-  if (inicioOk && finOk && fecha_fin < fecha_inicio) errores.push('La fecha de fin no puede ser anterior a la fecha de inicio.');
+  if (inicioOk && finOk && fecha_fin < fecha_inicio) {
+    errores.push('La fecha de fin no puede ser anterior a la fecha de inicio.');
+  }
 
-  if (activa !== undefined && typeof activa !== 'boolean') errores.push('El campo activa debe ser verdadero o falso.');
+  if (activa !== undefined && typeof activa !== 'boolean') {
+    errores.push('El campo activa debe ser verdadero o falso.');
+  }
 
   return {
     errores,
@@ -118,32 +130,48 @@ function validarPromocion(body) {
   };
 }
 
-// MySQL devuelve BOOLEAN como 0/1: lo convertimos a true/false para el frontend
+// Formatear valores booleanos
 function formatearProducto(fila) {
-  return { ...fila, disponible: Boolean(fila.disponible), destacado: Boolean(fila.destacado) };
+  return {
+    ...fila,
+    disponible: Boolean(fila.disponible),
+    destacado: Boolean(fila.destacado)
+  };
 }
+
 function formatearPromocion(fila) {
   const resultado = { ...fila, activa: Boolean(fila.activa) };
   if (fila.vigente !== undefined) resultado.vigente = Boolean(fila.vigente);
   return resultado;
 }
 
+// --------------------------------------------------
+// RUTAS CRUD DE PRODUCTOS
+// --------------------------------------------------
 
+// GET: consultar productos
 app.get('/productos', async (req, res) => {
   try {
     const condiciones = [];
     const valores = [];
 
     const buscar = String(req.query.buscar || '').trim().slice(0, 60);
+
     if (buscar !== '') {
       condiciones.push('(nombre LIKE ? OR categoria LIKE ?)');
       valores.push(`%${buscar}%`, `%${buscar}%`);
     }
+
     if (req.query.disponible === 'true') condiciones.push('disponible = TRUE');
     if (req.query.destacado === 'true') condiciones.push('destacado = TRUE');
 
     const where = condiciones.length > 0 ? 'WHERE ' + condiciones.join(' AND ') : '';
-    const [filas] = await pool.query(`SELECT * FROM productos ${where} ORDER BY id`, valores);
+
+    const [filas] = await pool.query(
+      `SELECT * FROM productos ${where} ORDER BY id`,
+      valores
+    );
+
     res.status(200).json(filas.map(formatearProducto));
   } catch (error) {
     console.error('Error al consultar productos:', error.message);
@@ -151,14 +179,21 @@ app.get('/productos', async (req, res) => {
   }
 });
 
-// GET /productos/:id -> consultar uno
+// GET: consultar un producto
 app.get('/productos/:id', async (req, res) => {
   const id = leerId(req.params.id);
-  if (id === null) return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+
+  if (id === null) {
+    return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+  }
 
   try {
     const [filas] = await pool.query('SELECT * FROM productos WHERE id = ?', [id]);
-    if (filas.length === 0) return res.status(404).json({ error: `No existe un producto con id ${id}.` });
+
+    if (filas.length === 0) {
+      return res.status(404).json({ error: `No existe un producto con id ${id}.` });
+    }
+
     res.status(200).json(formatearProducto(filas[0]));
   } catch (error) {
     console.error('Error al buscar el producto:', error.message);
@@ -166,54 +201,88 @@ app.get('/productos/:id', async (req, res) => {
   }
 });
 
-// POST /productos -> registrar
+// POST: registrar producto
 app.post('/productos', async (req, res) => {
   const { errores, datos } = validarProducto(req.body);
-  if (errores.length > 0) return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+
+  if (errores.length > 0) {
+    return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+  }
 
   try {
     const [resultado] = await pool.query(
-      'INSERT INTO productos (nombre, descripcion, categoria, precio, imagen, disponible, destacado) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [datos.nombre, datos.descripcion, datos.categoria, datos.precio, datos.imagen, datos.disponible, datos.destacado]
+      `INSERT INTO productos
+      (nombre, descripcion, categoria, precio, imagen, disponible, destacado)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [datos.nombre, datos.descripcion, datos.categoria, datos.precio,
+       datos.imagen, datos.disponible, datos.destacado]
     );
-    res.status(201).json({ mensaje: 'Producto registrado correctamente.', producto: { id: resultado.insertId, ...datos } });
+
+    res.status(201).json({
+      mensaje: 'Producto registrado correctamente.',
+      producto: { id: resultado.insertId, ...datos }
+    });
   } catch (error) {
     console.error('Error al registrar el producto:', error.message);
     res.status(500).json({ error: 'No se pudo registrar el producto.' });
   }
 });
 
-// PUT /productos/:id -> actualizar
+// PUT: actualizar producto
 app.put('/productos/:id', async (req, res) => {
   const id = leerId(req.params.id);
-  if (id === null) return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+
+  if (id === null) {
+    return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+  }
 
   const { errores, datos } = validarProducto(req.body);
-  if (errores.length > 0) return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+
+  if (errores.length > 0) {
+    return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+  }
 
   try {
     const [existe] = await pool.query('SELECT id FROM productos WHERE id = ?', [id]);
-    if (existe.length === 0) return res.status(404).json({ error: `No existe un producto con id ${id}.` });
+
+    if (existe.length === 0) {
+      return res.status(404).json({ error: `No existe un producto con id ${id}.` });
+    }
 
     await pool.query(
-      'UPDATE productos SET nombre = ?, descripcion = ?, categoria = ?, precio = ?, imagen = ?, disponible = ?, destacado = ? WHERE id = ?',
-      [datos.nombre, datos.descripcion, datos.categoria, datos.precio, datos.imagen, datos.disponible, datos.destacado, id]
+      `UPDATE productos
+       SET nombre = ?, descripcion = ?, categoria = ?, precio = ?,
+       imagen = ?, disponible = ?, destacado = ?
+       WHERE id = ?`,
+      [datos.nombre, datos.descripcion, datos.categoria, datos.precio,
+       datos.imagen, datos.disponible, datos.destacado, id]
     );
-    res.status(200).json({ mensaje: 'Producto actualizado correctamente.', producto: { id, ...datos } });
+
+    res.status(200).json({
+      mensaje: 'Producto actualizado correctamente.',
+      producto: { id, ...datos }
+    });
   } catch (error) {
     console.error('Error al actualizar el producto:', error.message);
     res.status(500).json({ error: 'No se pudo actualizar el producto.' });
   }
 });
 
-// DELETE /productos/:id -> eliminar
+// DELETE: eliminar producto
 app.delete('/productos/:id', async (req, res) => {
   const id = leerId(req.params.id);
-  if (id === null) return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+
+  if (id === null) {
+    return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+  }
 
   try {
     const [resultado] = await pool.query('DELETE FROM productos WHERE id = ?', [id]);
-    if (resultado.affectedRows === 0) return res.status(404).json({ error: `No existe un producto con id ${id}.` });
+
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({ error: `No existe un producto con id ${id}.` });
+    }
+
     res.status(200).json({ mensaje: 'Producto eliminado correctamente.', id });
   } catch (error) {
     console.error('Error al eliminar el producto:', error.message);
@@ -221,17 +290,20 @@ app.delete('/productos/:id', async (req, res) => {
   }
 });
 
-/* ---------------------------------------------------------------
-   Rutas CRUD de promociones
----------------------------------------------------------------- */
+// --------------------------------------------------
+// RUTAS CRUD DE PROMOCIONES
+// --------------------------------------------------
 
-// GET /promociones -> todas (para la administración), indicando si están vigentes hoy
+// GET: consultar todas las promociones
 app.get('/promociones', async (req, res) => {
   try {
     const [filas] = await pool.query(
-      `SELECT *, (activa = TRUE AND CURDATE() BETWEEN fecha_inicio AND fecha_fin) AS vigente
-       FROM promociones ORDER BY fecha_inicio DESC, id DESC`
+      `SELECT *,
+       (activa = TRUE AND CURDATE() BETWEEN fecha_inicio AND fecha_fin) AS vigente
+       FROM promociones
+       ORDER BY fecha_inicio DESC, id DESC`
     );
+
     res.status(200).json(filas.map(formatearPromocion));
   } catch (error) {
     console.error('Error al consultar promociones:', error.message);
@@ -239,15 +311,16 @@ app.get('/promociones', async (req, res) => {
   }
 });
 
-// GET /promociones/activas -> solo las vigentes hoy (para el sitio público)
-// Debe ir ANTES de /promociones/:id para que "activas" no se tome como un id
+// GET: consultar promociones vigentes
 app.get('/promociones/activas', async (req, res) => {
   try {
     const [filas] = await pool.query(
       `SELECT * FROM promociones
-       WHERE activa = TRUE AND CURDATE() BETWEEN fecha_inicio AND fecha_fin
+       WHERE activa = TRUE
+       AND CURDATE() BETWEEN fecha_inicio AND fecha_fin
        ORDER BY fecha_fin ASC, id ASC`
     );
+
     res.status(200).json(filas.map(formatearPromocion));
   } catch (error) {
     console.error('Error al consultar promociones activas:', error.message);
@@ -255,14 +328,21 @@ app.get('/promociones/activas', async (req, res) => {
   }
 });
 
-// GET /promociones/:id -> consultar una
+// GET: consultar una promoción
 app.get('/promociones/:id', async (req, res) => {
   const id = leerId(req.params.id);
-  if (id === null) return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+
+  if (id === null) {
+    return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+  }
 
   try {
     const [filas] = await pool.query('SELECT * FROM promociones WHERE id = ?', [id]);
-    if (filas.length === 0) return res.status(404).json({ error: `No existe una promoción con id ${id}.` });
+
+    if (filas.length === 0) {
+      return res.status(404).json({ error: `No existe una promoción con id ${id}.` });
+    }
+
     res.status(200).json(formatearPromocion(filas[0]));
   } catch (error) {
     console.error('Error al buscar la promoción:', error.message);
@@ -270,54 +350,88 @@ app.get('/promociones/:id', async (req, res) => {
   }
 });
 
-// POST /promociones -> registrar
+// POST: registrar promoción
 app.post('/promociones', async (req, res) => {
   const { errores, datos } = validarPromocion(req.body);
-  if (errores.length > 0) return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+
+  if (errores.length > 0) {
+    return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+  }
 
   try {
     const [resultado] = await pool.query(
-      'INSERT INTO promociones (titulo, descripcion, condiciones, fecha_inicio, fecha_fin, activa) VALUES (?, ?, ?, ?, ?, ?)',
-      [datos.titulo, datos.descripcion, datos.condiciones, datos.fecha_inicio, datos.fecha_fin, datos.activa]
+      `INSERT INTO promociones
+       (titulo, descripcion, condiciones, fecha_inicio, fecha_fin, activa)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [datos.titulo, datos.descripcion, datos.condiciones,
+       datos.fecha_inicio, datos.fecha_fin, datos.activa]
     );
-    res.status(201).json({ mensaje: 'Promoción registrada correctamente.', promocion: { id: resultado.insertId, ...datos } });
+
+    res.status(201).json({
+      mensaje: 'Promoción registrada correctamente.',
+      promocion: { id: resultado.insertId, ...datos }
+    });
   } catch (error) {
     console.error('Error al registrar la promoción:', error.message);
     res.status(500).json({ error: 'No se pudo registrar la promoción.' });
   }
 });
 
-// PUT /promociones/:id -> actualizar
+// PUT: actualizar promoción
 app.put('/promociones/:id', async (req, res) => {
   const id = leerId(req.params.id);
-  if (id === null) return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+
+  if (id === null) {
+    return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+  }
 
   const { errores, datos } = validarPromocion(req.body);
-  if (errores.length > 0) return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+
+  if (errores.length > 0) {
+    return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+  }
 
   try {
     const [existe] = await pool.query('SELECT id FROM promociones WHERE id = ?', [id]);
-    if (existe.length === 0) return res.status(404).json({ error: `No existe una promoción con id ${id}.` });
+
+    if (existe.length === 0) {
+      return res.status(404).json({ error: `No existe una promoción con id ${id}.` });
+    }
 
     await pool.query(
-      'UPDATE promociones SET titulo = ?, descripcion = ?, condiciones = ?, fecha_inicio = ?, fecha_fin = ?, activa = ? WHERE id = ?',
-      [datos.titulo, datos.descripcion, datos.condiciones, datos.fecha_inicio, datos.fecha_fin, datos.activa, id]
+      `UPDATE promociones
+       SET titulo = ?, descripcion = ?, condiciones = ?,
+       fecha_inicio = ?, fecha_fin = ?, activa = ?
+       WHERE id = ?`,
+      [datos.titulo, datos.descripcion, datos.condiciones,
+       datos.fecha_inicio, datos.fecha_fin, datos.activa, id]
     );
-    res.status(200).json({ mensaje: 'Promoción actualizada correctamente.', promocion: { id, ...datos } });
+
+    res.status(200).json({
+      mensaje: 'Promoción actualizada correctamente.',
+      promocion: { id, ...datos }
+    });
   } catch (error) {
     console.error('Error al actualizar la promoción:', error.message);
     res.status(500).json({ error: 'No se pudo actualizar la promoción.' });
   }
 });
 
-// DELETE /promociones/:id -> eliminar
+// DELETE: eliminar promoción
 app.delete('/promociones/:id', async (req, res) => {
   const id = leerId(req.params.id);
-  if (id === null) return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+
+  if (id === null) {
+    return res.status(400).json({ error: 'El identificador debe ser un número entero positivo.' });
+  }
 
   try {
     const [resultado] = await pool.query('DELETE FROM promociones WHERE id = ?', [id]);
-    if (resultado.affectedRows === 0) return res.status(404).json({ error: `No existe una promoción con id ${id}.` });
+
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({ error: `No existe una promoción con id ${id}.` });
+    }
+
     res.status(200).json({ mensaje: 'Promoción eliminada correctamente.', id });
   } catch (error) {
     console.error('Error al eliminar la promoción:', error.message);
@@ -325,55 +439,83 @@ app.delete('/promociones/:id', async (req, res) => {
   }
 });
 
-/* ---------------------------------------------------------------
-   Formulario de contacto: valida y guarda la solicitud en MySQL
----------------------------------------------------------------- */
+// --------------------------------------------------
+// FORMULARIO DE CONTACTO
+// --------------------------------------------------
+
 app.post('/contacto', async (req, res) => {
   const { nombre, correo, telefono, tipo, mensaje } = req.body || {};
   const errores = [];
 
   if (esTextoVacio(nombre)) errores.push('El nombre es obligatorio.');
   else if (nombre.trim().length > 120) errores.push('El nombre no puede exceder 120 caracteres.');
-  if (esTextoVacio(correo) || !CORREO_VALIDO.test(correo.trim())) errores.push('Escribe un correo con formato válido, por ejemplo nombre@correo.com.');
-  const telefonoLimpio = telefono === undefined || telefono === null ? '' : String(telefono).trim();
+
+  if (esTextoVacio(correo) || !CORREO_VALIDO.test(correo.trim())) {
+    errores.push('Escribe un correo con formato válido, por ejemplo nombre@correo.com.');
+  }
+
+  const telefonoLimpio = telefono === undefined || telefono === null
+    ? ''
+    : String(telefono).trim();
+
   if (telefonoLimpio !== '' && !/^[0-9+\s()-]{7,20}$/.test(telefonoLimpio)) {
     errores.push('El teléfono solo puede contener números, espacios, +, - y paréntesis (7 a 20 caracteres).');
   }
-  if (esTextoVacio(tipo) || !TIPOS_SOLICITUD.includes(tipo)) errores.push(`Elige un tipo de solicitud: ${TIPOS_SOLICITUD.join(', ')}.`);
+
+  if (esTextoVacio(tipo) || !TIPOS_SOLICITUD.includes(tipo)) {
+    errores.push(`Elige un tipo de solicitud: ${TIPOS_SOLICITUD.join(', ')}.`);
+  }
+
   if (esTextoVacio(mensaje)) errores.push('El mensaje es obligatorio.');
   else if (mensaje.trim().length < 10) errores.push('El mensaje debe tener al menos 10 caracteres.');
   else if (mensaje.trim().length > 1000) errores.push('El mensaje no puede exceder 1000 caracteres.');
 
-  if (errores.length > 0) return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+  if (errores.length > 0) {
+    return res.status(400).json({ error: 'Datos no válidos.', detalles: errores });
+  }
 
   try {
     const [resultado] = await pool.query(
-      'INSERT INTO contactos (nombre, correo, telefono, tipo, mensaje) VALUES (?, ?, ?, ?, ?)',
-      [nombre.trim(), correo.trim(), telefonoLimpio === '' ? null : telefonoLimpio, tipo, mensaje.trim()]
+      `INSERT INTO contactos (nombre, correo, telefono, tipo, mensaje)
+       VALUES (?, ?, ?, ?, ?)`,
+      [nombre.trim(), correo.trim(),
+       telefonoLimpio === '' ? null : telefonoLimpio, tipo, mensaje.trim()]
     );
-    res.status(201).json({ mensaje: `¡Gracias, ${nombre.trim()}! Recibimos tu mensaje y te responderemos pronto.`, id: resultado.insertId });
+
+    res.status(201).json({
+      mensaje: `¡Gracias, ${nombre.trim()}! Recibimos tu mensaje y te responderemos pronto.`,
+      id: resultado.insertId
+    });
   } catch (error) {
     console.error('Error al guardar la solicitud de contacto:', error.message);
     res.status(500).json({ error: 'No se pudo guardar tu mensaje. Inténtalo de nuevo más tarde.' });
   }
 });
 
-// Cualquier otra ruta que no exista responde 404 en formato JSON
+// --------------------------------------------------
+// COMPROBACIÓN DE SALUD PARA RENDER
+// Debe estar ANTES del middleware 404
+// --------------------------------------------------
+
+app.get('/healthz', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
+// Cualquier otra ruta que no exista responde 404
 app.use((req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada.' });
 });
 
-// JSON mal formado en el cuerpo de la petición -> 400
+// Manejo de errores JSON
 app.use((err, req, res, next) => {
-  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'El cuerpo de la petición no es un JSON válido.' });
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      error: 'El cuerpo de la petición no es un JSON válido.'
+    });
+  }
+
   console.error(err);
   res.status(500).json({ error: 'Error interno del servidor.' });
-});
-
-
-// Comprobación de salud para Render
-app.get('/healthz', (req, res) => {
-  res.status(200).json({ status: 'ok' });
 });
 
 // Iniciar servidor
