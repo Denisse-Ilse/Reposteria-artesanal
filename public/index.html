@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio · Dulce Horno</title>
+  <meta name="description" content="Dulce Horno, repostería y pastelería artesanal: pasteles, cupcakes, galletas, brownies, cheesecake y pan dulce.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:opsz,wght@9..144,650;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="logo" href="index.html">Dulce Horno</a>
+      <button class="nav-boton" id="nav-boton" aria-expanded="false" aria-controls="nav">Menú</button>
+      <nav class="nav cerrado" id="nav" aria-label="Principal">
+        <ul>
+          <li><a href="index.html" aria-current="page">Inicio</a></li>
+          <li><a href="nosotros.html">Nosotros</a></li>
+          <li><a href="menu.html">Menú</a></li>
+          <li><a href="promociones.html">Promociones</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+          <li><a href="admin.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <section class="seccion portada">
+      <div class="contenedor">
+        <div>
+          <h1>Postres hechos a mano, horneados para tu día especial</h1>
+          <p class="destacado">En Dulce Horno preparamos pasteles, cupcakes, galletas, brownies, cheesecake y pan dulce con ingredientes frescos y recetas caseras.</p>
+          <div class="grupo-botones">
+            <a class="boton" href="menu.html">Ver menú</a>
+            <a class="boton boton-claro" href="contacto.html">Hacer un pedido</a>
+          </div>
+        </div>
+        <div class="vitrina" aria-label="Algunos de nuestros postres">
+          <img src="img/pastel.svg" alt="Pastel decorado con betún rosa">
+          <img src="img/cupcake.svg" alt="Cupcake con betún y cereza">
+          <img src="img/cheesecake.svg" alt="Rebanada de cheesecake con frutos rojos">
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion" id="seccion-destacados">
+      <div class="contenedor">
+        <h2>Productos destacados</h2>
+        <div id="lista-destacados" class="rejilla" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="seccion seccion-rosa">
+      <div class="contenedor">
+        <h2>¿Por qué elegirnos?</h2>
+        <ul class="por-que">
+          <li><strong>Hecho a mano</strong>Cada postre se prepara en lotes pequeños, sin mezclas industriales.</li>
+          <li><strong>Ingredientes frescos</strong>Mantequilla, huevo y fruta de temporada, siempre del día.</li>
+          <li><strong>A tu medida</strong>Personalizamos sabores, tamaños y decoración para tu celebración.</li>
+          <li><strong>Atención cercana</strong>Te acompañamos desde la cotización hasta la entrega de tu pedido.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <div class="contenedor">
+        <h2>Galería de la casa</h2>
+        <div class="rejilla">
+          <figure class="tarjeta" style="margin:0"><img src="img/brownie.svg" alt="Brownie de chocolate con nuez"><div class="tarjeta-cuerpo"><h3>Brownies</h3><p>Densos, con chocolate semiamargo.</p></div></figure>
+          <figure class="tarjeta" style="margin:0"><img src="img/galleta.svg" alt="Galletas con chispas de chocolate"><div class="tarjeta-cuerpo"><h3>Galletas</h3><p>Horneadas al momento, crujientes por fuera.</p></div></figure>
+          <figure class="tarjeta" style="margin:0"><img src="img/pandulce.svg" alt="Concha de pan dulce"><div class="tarjeta-cuerpo"><h3>Pan dulce</h3><p>Conchas y más, recién salidas del horno.</p></div></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <div class="contenedor">
+        <div class="aviso">
+          <p><strong>Aviso para pedidos:</strong> los pasteles y pedidos especiales se solicitan con al menos 48 horas de anticipación. Escríbenos desde la página de contacto.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <div>
+        <p><strong>Dulce Horno</strong> · Repostería artesanal</p>
+        <p>Calle de los Pasteles 123, Col. Centro</p>
+        <p>Pedidos con 48 horas de anticipación</p>
+      </div>
+      <div>
+        <p>Teléfono: <a href="tel:+525512345678">55 1234 5678</a></p>
+        <p>Correo: <a href="mailto:hola@dulcehorno.mx">hola@dulcehorno.mx</a></p>
+        <p>Actividad integradora · Aplicaciones Web</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/script.js"></script>
+</body>
+</html>

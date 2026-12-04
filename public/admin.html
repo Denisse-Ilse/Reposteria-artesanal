@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración · Dulce Horno</title>
+  <meta name="description" content="Administración del catálogo de productos y promociones de Dulce Horno.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:opsz,wght@9..144,650;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="logo" href="index.html">Dulce Horno</a>
+      <button class="nav-boton" id="nav-boton" aria-expanded="false" aria-controls="nav">Menú</button>
+      <nav class="nav cerrado" id="nav" aria-label="Principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="nosotros.html">Nosotros</a></li>
+          <li><a href="menu.html">Menú</a></li>
+          <li><a href="promociones.html">Promociones</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+          <li><a href="admin.html" aria-current="page">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <section class="seccion">
+      <div class="contenedor">
+        <h1>Administrar productos</h1>
+        <div id="mensaje-admin" class="mensaje oculto" role="status"></div>
+        <div class="admin-rejilla">
+          <form id="form-producto" class="formulario" novalidate>
+            <h2 id="titulo-form" style="font-size:1.5rem;margin:0">Registrar producto</h2>
+            <input type="hidden" id="p-id">
+            <div class="campo"><label for="p-nombre">Nombre del producto</label><input type="text" id="p-nombre" maxlength="120"></div>
+            <div class="campo"><label for="p-descripcion">Descripción</label><textarea id="p-descripcion" maxlength="500" style="min-height:90px"></textarea></div>
+            <div class="fila-2">
+              <div class="campo"><label for="p-categoria">Categoría</label>
+                <select id="p-categoria">
+                  <option value="">Elige una</option>
+                  <option>Pasteles</option><option>Cupcakes</option><option>Galletas</option>
+                  <option>Brownies</option><option>Cheesecake</option><option>Pan dulce</option>
+                </select></div>
+              <div class="campo"><label for="p-precio">Precio (MXN)</label><input type="number" id="p-precio" step="0.01" min="0" inputmode="decimal"></div>
+            </div>
+            <div class="campo"><label for="p-imagen">Imagen (nombre o ruta)</label><input type="text" id="p-imagen" placeholder="pastel.svg"><small>Opcional. Archivos de la carpeta img, por ejemplo pastel.jpg</small></div>
+            <label class="campo-check"><input type="checkbox" id="p-disponible" checked> Producto disponible</label>
+            <label class="campo-check"><input type="checkbox" id="p-destacado"> Producto destacado (aparece en el inicio)</label>
+            <div class="grupo-botones">
+              <button type="submit" class="boton" id="boton-guardar">Guardar producto</button>
+              <button type="button" class="boton boton-claro" id="boton-cancelar">Limpiar formulario</button>
+            </div>
+          </form>
+
+          <div>
+            <h2 style="font-size:1.5rem">Buscar por identificador</h2>
+            <form id="form-buscar" class="busqueda" novalidate>
+              <div class="campo"><label for="b-id">ID del producto</label><input type="text" id="b-id" inputmode="numeric"></div>
+              <button type="submit" class="boton boton-claro">Buscar</button>
+            </form>
+            <div id="resultado-busqueda" class="resultado-busqueda"></div>
+
+            <h2 style="font-size:1.5rem">Catálogo registrado</h2>
+            <div class="tabla-contenedor">
+              <table class="tabla-admin">
+                <thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Disponible</th><th>Destacado</th><th>Acciones</th></tr></thead>
+                <tbody id="tabla-productos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion-rosa">
+      <div class="contenedor">
+        <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Administrar promociones</h1>
+        <div id="mensaje-promo" class="mensaje oculto" role="status"></div>
+        <div class="admin-rejilla">
+          <form id="form-promo" class="formulario" novalidate>
+            <h2 id="titulo-form-promo" style="font-size:1.5rem;margin:0">Registrar promoción</h2>
+            <input type="hidden" id="pr-id">
+            <div class="campo"><label for="pr-titulo">Título</label><input type="text" id="pr-titulo" maxlength="120"></div>
+            <div class="campo"><label for="pr-descripcion">Descripción</label><textarea id="pr-descripcion" maxlength="300" style="min-height:80px"></textarea></div>
+            <div class="campo"><label for="pr-condiciones">Condiciones</label><textarea id="pr-condiciones" maxlength="300" style="min-height:70px"></textarea><small>Opcional</small></div>
+            <div class="fila-2">
+              <div class="campo"><label for="pr-inicio">Fecha de inicio</label><input type="date" id="pr-inicio"></div>
+              <div class="campo"><label for="pr-fin">Fecha de fin</label><input type="date" id="pr-fin"></div>
+            </div>
+            <label class="campo-check"><input type="checkbox" id="pr-activa" checked> Promoción activa</label>
+            <div class="grupo-botones">
+              <button type="submit" class="boton" id="boton-guardar-promo">Guardar promoción</button>
+              <button type="button" class="boton boton-claro" id="boton-cancelar-promo">Limpiar formulario</button>
+            </div>
+          </form>
+          <div>
+            <h2 style="font-size:1.5rem">Promociones registradas</h2>
+            <div class="tabla-contenedor">
+              <table class="tabla-admin">
+                <thead><tr><th>ID</th><th>Título</th><th>Vigencia</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="tabla-promociones"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <div>
+        <p><strong>Dulce Horno</strong> · Repostería artesanal</p>
+        <p>Calle de los Pasteles 123, Col. Centro</p>
+        <p>Pedidos con 48 horas de anticipación</p>
+      </div>
+      <div>
+        <p>Teléfono: <a href="tel:+525512345678">55 1234 5678</a></p>
+        <p>Correo: <a href="mailto:hola@dulcehorno.mx">hola@dulcehorno.mx</a></p>
+        <p>Actividad integradora · Aplicaciones Web</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/script.js"></script>
+</body>
+</html>

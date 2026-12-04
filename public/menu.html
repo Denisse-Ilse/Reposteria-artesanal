@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menú · Dulce Horno</title>
+  <meta name="description" content="Catálogo de productos de Dulce Horno con descripción y precio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:opsz,wght@9..144,650;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="logo" href="index.html">Dulce Horno</a>
+      <button class="nav-boton" id="nav-boton" aria-expanded="false" aria-controls="nav">Menú</button>
+      <nav class="nav cerrado" id="nav" aria-label="Principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="nosotros.html">Nosotros</a></li>
+          <li><a href="menu.html" aria-current="page">Menú</a></li>
+          <li><a href="promociones.html">Promociones</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+          <li><a href="admin.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <section class="seccion">
+      <div class="contenedor">
+        <h1>Nuestro menú</h1>
+        <p>Estos son los postres que preparamos. Los precios están en pesos mexicanos.</p>
+        <form id="form-filtros" class="barra-filtros" role="search" novalidate>
+          <div class="campo">
+            <label for="buscador">Buscar por nombre o categoría</label>
+            <input type="text" id="buscador" placeholder="Ejemplo: chocolate, Cupcakes" autocomplete="off">
+          </div>
+          <label class="campo-check"><input type="checkbox" id="solo-disponibles"> Solo productos disponibles</label>
+          <button type="button" class="boton boton-claro boton-pequeno" id="limpiar-filtros">Limpiar</button>
+        </form>
+        <div id="mensaje-menu" class="mensaje mensaje-info oculto" role="status"></div>
+        <div id="lista-menu" class="rejilla" aria-live="polite"></div>
+        <div class="aviso" style="margin-top:2rem">
+          <p><strong>Pedidos especiales:</strong> ¿buscas un pastel personalizado o una cantidad grande? Cuéntanos tu idea en la <a href="contacto.html" style="color:var(--mantequilla)">página de contacto</a>.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <div>
+        <p><strong>Dulce Horno</strong> · Repostería artesanal</p>
+        <p>Calle de los Pasteles 123, Col. Centro</p>
+        <p>Pedidos con 48 horas de anticipación</p>
+      </div>
+      <div>
+        <p>Teléfono: <a href="tel:+525512345678">55 1234 5678</a></p>
+        <p>Correo: <a href="mailto:hola@dulcehorno.mx">hola@dulcehorno.mx</a></p>
+        <p>Actividad integradora · Aplicaciones Web</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto · Dulce Horno</title>
+  <meta name="description" content="Envía un mensaje o haz un pedido a Dulce Horno.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:opsz,wght@9..144,650;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="logo" href="index.html">Dulce Horno</a>
+      <button class="nav-boton" id="nav-boton" aria-expanded="false" aria-controls="nav">Menú</button>
+      <nav class="nav cerrado" id="nav" aria-label="Principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="nosotros.html">Nosotros</a></li>
+          <li><a href="menu.html">Menú</a></li>
+          <li><a href="promociones.html">Promociones</a></li>
+          <li><a href="contacto.html" aria-current="page">Contacto</a></li>
+          <li><a href="admin.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <section class="seccion">
+      <div class="contenedor dos-columnas">
+        <div>
+          <h1>Hablemos de tu pedido</h1>
+          <p>Cuéntanos qué necesitas y te respondemos con precio y fecha de entrega.</p>
+          <p><strong>Dirección</strong><br>Calle de los Pasteles 123, Col. Centro</p>
+          <p><strong>Teléfono</strong><br><a href="tel:+525512345678">55 1234 5678</a></p>
+          <p><strong>Correo</strong><br><a href="mailto:hola@dulcehorno.mx">hola@dulcehorno.mx</a></p>
+          <p><strong>Horario</strong><br>Lunes a viernes de 9:00 a 19:00<br>Sábado de 9:00 a 17:00<br>Domingo de 10:00 a 15:00</p>
+        </div>
+        <form id="form-contacto" class="formulario" novalidate>
+          <div id="mensaje-contacto" class="mensaje oculto" role="status"></div>
+          <div class="campo"><label for="c-nombre">Nombre</label><input type="text" id="c-nombre" name="nombre" autocomplete="name"></div>
+          <div class="campo"><label for="c-correo">Correo electrónico</label><input type="email" id="c-correo" name="correo" autocomplete="email"></div>
+          <div class="campo"><label for="c-telefono">Teléfono</label><input type="tel" id="c-telefono" name="telefono" autocomplete="tel"><small>Opcional</small></div>
+          <div class="campo"><label for="c-tipo">Tipo de solicitud</label>
+            <select id="c-tipo" name="tipo">
+              <option value="">Elige una opción</option>
+              <option>Pedido</option><option>Cotización</option><option>Pregunta</option><option>Otro</option>
+            </select></div>
+          <div class="campo"><label for="c-mensaje">Mensaje</label><textarea id="c-mensaje" name="mensaje"></textarea></div>
+          <button type="submit" class="boton">Enviar mensaje</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <div>
+        <p><strong>Dulce Horno</strong> · Repostería artesanal</p>
+        <p>Calle de los Pasteles 123, Col. Centro</p>
+        <p>Pedidos con 48 horas de anticipación</p>
+      </div>
+      <div>
+        <p>Teléfono: <a href="tel:+525512345678">55 1234 5678</a></p>
+        <p>Correo: <a href="mailto:hola@dulcehorno.mx">hola@dulcehorno.mx</a></p>
+        <p>Actividad integradora · Aplicaciones Web</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/script.js"></script>
+</body>
+</html>
